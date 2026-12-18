@@ -67,16 +67,19 @@ Reload the page (Ctrl+F5). That's already the whole look.
 **Streaming**
 ~~~js
 const s = document.createElement('script');
-s.src = 'https://cdn.jsdelivr.net/gh/XatgXV/jellyfin-theme@main/scripts/streaming.js';
+s.src = 'https://cdn.jsdelivr.net/gh/XatgXV/jellyfin-theme@main/scripts/streaming.js?d=' + new Date().toISOString().slice(0, 10);
 document.head.appendChild(s);
 ~~~
 
 **Streaming extras**
 ~~~js
 const s = document.createElement('script');
-s.src = 'https://cdn.jsdelivr.net/gh/XatgXV/jellyfin-theme@main/scripts/streaming-extras.js';
+s.src = 'https://cdn.jsdelivr.net/gh/XatgXV/jellyfin-theme@main/scripts/streaming-extras.js?d=' + new Date().toISOString().slice(0, 10);
 document.head.appendChild(s);
 ~~~
+
+
+> The `?d=` part makes browsers fetch the scripts again once a day, so updates arrive without clearing the cache.
 
 3. Save and reload the page.
 
