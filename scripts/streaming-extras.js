@@ -1,5 +1,5 @@
 /* Jellyfin Streaming theme — https://github.com/XatgXV/jellyfin-theme (MIT) */
-/* Jellyfin « Streaming » — extras (v1.7)
+/* Jellyfin « Streaming » — extras (v1.8)
    Second script du JavaScript Injector, à côté de « Thème Streaming ».
    - Aperçu au survol des affiches (infos, boutons, petit extrait vidéo)
    - Rangée « Top 10 » sur l'accueil
@@ -407,13 +407,33 @@
   }
   window.addEventListener('hashchange', () => { if (!isAnimePage()) document.querySelectorAll('.st-anime-host').forEach(p => { p.classList.remove('st-anime-host'); p.querySelectorAll(':scope > .st-hidden').forEach(x => x.classList.remove('st-hidden')); const b = p.querySelector('.st-anime'); b && b.remove(); delete p.dataset.stAnime; }); });
 
+  /* ---------- 10. « Continuer de regarder » : une seule carte par série (l'épisode le plus récent) ---------- */
+  const seriesOf = {};
+  async function dedupeResume() {
+    if (!/^#\/home/.test(location.hash)) return;
+    const page = $('.mainAnimatedPage:not(.hide)'); if (!page) return;
+    for (const sec of page.querySelectorAll('.verticalSection')) {
+      const cards = [...sec.querySelectorAll('.card[data-type="Episode"][data-id][data-positionticks]')];
+      if (cards.length < 2) continue;
+      const sig = cards.map(c => c.dataset.id).join(',');
+      if (sec.dataset.stDedup === sig) continue;
+      const missing = cards.map(c => c.dataset.id).filter(id => !(id in seriesOf));
+      if (missing.length) {
+        try { (await api().getItems(uid(), { Ids: missing.join(','), Fields: 'SeriesId' })).Items.forEach(it => { seriesOf[it.Id] = it.SeriesId || it.Id; }); } catch (e) { return; }
+      }
+      const seen = new Set();
+      cards.forEach(c => { const s = seriesOf[c.dataset.id] || c.dataset.id; c.classList.toggle('st-hidden', seen.has(s)); seen.add(s); });
+      sec.dataset.stDedup = sig;
+    }
+  }
+
   /* ---------- Boucle ---------- */
   let busy = false;
   async function tick() {
     if (busy || !window.ApiClient || !api().getCurrentUserId || !api().getCurrentUserId()) return;
     busy = true;
     document.documentElement.classList.toggle('st-dash', /^#\/(dashboard|metadata|configurationpage)/.test(location.hash));
-    try { mobileBrand(); await loadViews(); animeNav(); await animePage(); await topTen(); await heroVideo(); await seriesEpisodes(); await osdTitle(); await personPage(); } catch (e) { console.warn('[st-extras]', e); }
+    try { mobileBrand(); await loadViews(); animeNav(); await animePage(); await dedupeResume(); await topTen(); await heroVideo(); await seriesEpisodes(); await osdTitle(); await personPage(); } catch (e) { console.warn('[st-extras]', e); }
     busy = false;
   }
   setInterval(tick, 700);
