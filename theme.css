@@ -326,3 +326,16 @@ html.transparentDocument, html.transparentDocument body, html.transparentDocumen
 .skip-button { background: rgba(13,11,20,.72) !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #fff !important; border: 1.5px solid rgba(167,139,250,.9) !important; border-radius: 10px !important; padding: 12px 22px !important; font: 600 1.05em/1 var(--st-title) !important; letter-spacing: .03em; gap: 8px !important; box-shadow: 0 0 18px rgba(124,58,237,.55), 0 8px 24px rgba(0,0,0,.5) !important; margin-right: 4rem !important; transition: opacity .2s ease-out, background .18s ease, transform .18s ease, box-shadow .18s ease !important; }
 .skip-button:hover, .skip-button:focus-visible { background: var(--st-accent) !important; border-color: #c4b5fd !important; transform: translateY(-2px); box-shadow: 0 0 26px rgba(124,58,237,.9), 0 10px 28px rgba(0,0,0,.55) !important; outline: none; }
 .layout-mobile .skip-button { margin-right: 1rem !important; font-size: .95em !important; padding: 10px 16px !important; }
+
+/* 18/12 : TV en direct (guide des programmes, liste des chaînes) */
+.programCell { border-color: var(--st-line) !important; transition: background .15s ease; }
+.programCell.programCell-active { background: rgba(124,58,237,.16) !important; box-shadow: inset 3px 0 0 var(--st-accent); }
+.layout-desktop .programCell:hover, .programCell:focus { background: var(--st-panel-2) !important; outline: none; }
+.guideProgramIndicator { background: var(--st-accent) !important; color: #fff !important; border-radius: 4px !important; font-weight: 600; letter-spacing: .02em; }
+.liveTvProgram.guideProgramIndicator { background: #e11d48 !important; }
+.guide-channelHeaderCell { border-color: var(--st-line) !important; }
+.currentTimeIndicatorBar { background-color: var(--st-accent) !important; }
+/* Logos de chaînes : halo clair pour que les logos sombres restent lisibles sur le fond */
+.guideChannelImage, .card[data-type="TvChannel"] .cardImageContainer { filter: drop-shadow(0 0 1px rgba(255,255,255,.85)) drop-shadow(0 0 1px rgba(255,255,255,.85)) drop-shadow(0 0 8px rgba(167,139,250,.35)); }
+.guide-channelHeaderCell:hover .guideChannelImage { filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 12px rgba(167,139,250,.9)); }
+.card[data-type="TvChannel"] .cardPadder, .card[data-type="TvChannel"] .cardImageContainer { background-color: transparent !important; }
