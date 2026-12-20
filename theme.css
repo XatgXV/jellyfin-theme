@@ -322,12 +322,12 @@ html.transparentDocument, html.transparentDocument body, html.transparentDocumen
 .detailRibbon .itemName.subtitle { white-space: normal !important; overflow: hidden; display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.15 !important; }
 
 /* 18/12 : bouton « Passer » (intro / générique de fin, plugin Intro Skipper) */
-.skip-button-container { bottom: 7.5rem !important; display: flex !important; justify-content: center !important; pointer-events: none; }
-/* 20/12 : bouton centré, « Skip intro », lueur violet/blanc comme le logo du haut */
-.skip-button { pointer-events: auto; margin: 0 !important; background: rgba(13,11,20,.6) !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #fff !important; border: 1.5px solid rgba(221,214,254,.95) !important; border-radius: 999px !important; padding: 13px 28px !important; font: 600 1.1em/1 var(--st-title) !important; letter-spacing: .04em; gap: 10px !important; text-shadow: 0 0 6px rgba(255,255,255,.85), 0 0 14px rgba(167,139,250,.95), 0 0 28px rgba(124,58,237,.8); box-shadow: 0 0 10px rgba(255,255,255,.35), 0 0 24px rgba(167,139,250,.75), 0 0 48px rgba(124,58,237,.55), inset 0 0 14px rgba(167,139,250,.35) !important; transition: opacity .2s ease-out, background .18s ease, transform .18s ease, box-shadow .18s ease !important; }
+.skip-button-container { bottom: 7.5rem !important; }
+/* 20/12 : bouton à droite, « Skip intro », lueur violet/blanc comme le logo du haut */
+.skip-button { margin-right: 4rem !important; background: rgba(13,11,20,.6) !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #fff !important; border: 1.5px solid rgba(221,214,254,.95) !important; border-radius: 999px !important; padding: 13px 28px !important; font: 600 1.1em/1 var(--st-title) !important; letter-spacing: .04em; gap: 10px !important; text-shadow: 0 0 6px rgba(255,255,255,.85), 0 0 14px rgba(167,139,250,.95), 0 0 28px rgba(124,58,237,.8); box-shadow: 0 0 10px rgba(255,255,255,.35), 0 0 24px rgba(167,139,250,.75), 0 0 48px rgba(124,58,237,.55), inset 0 0 14px rgba(167,139,250,.35) !important; transition: opacity .2s ease-out, background .18s ease, transform .18s ease, box-shadow .18s ease !important; }
 .skip-button .material-icons { filter: drop-shadow(0 0 5px rgba(255,255,255,.8)) drop-shadow(0 0 12px rgba(167,139,250,.9)); }
 .skip-button:hover, .skip-button:focus-visible { background: rgba(124,58,237,.85) !important; border-color: #fff !important; transform: translateY(-2px) scale(1.03); box-shadow: 0 0 14px rgba(255,255,255,.55), 0 0 32px rgba(196,181,253,.95), 0 0 64px rgba(124,58,237,.8) !important; outline: none; }
-.layout-mobile .skip-button { font-size: .95em !important; padding: 11px 20px !important; }
+.layout-mobile .skip-button { margin-right: 1rem !important; font-size: .95em !important; padding: 11px 20px !important; }
 
 /* 18/12 : TV en direct (guide des programmes, liste des chaînes) */
 .programCell { border-color: var(--st-line) !important; transition: background .15s ease; }
