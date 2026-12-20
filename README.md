@@ -66,20 +66,36 @@ Reload the page (Ctrl+F5). That's already the whole look.
 
 **Streaming**
 ~~~js
-const s = document.createElement('script');
-s.src = 'https://cdn.jsdelivr.net/gh/XatgXV/jellyfin-theme@main/scripts/streaming.js?h=' + new Date().toISOString().slice(0, 13);
-document.head.appendChild(s);
+(async () => {
+  // Loads the latest published version (newest commit), checked at most once an hour
+  let c = {}; try { c = JSON.parse(localStorage.stThemeSha || '{}'); } catch (e) {}
+  if (!c.sha || Date.now() - c.t > 3600e3) {
+    try { const r = await fetch('https://api.github.com/repos/XatgXV/jellyfin-theme/commits/main', { headers: { Accept: 'application/vnd.github.sha' } });
+      if (r.ok) { c = { sha: (await r.text()).trim(), t: Date.now() }; localStorage.stThemeSha = JSON.stringify(c); } } catch (e) {}
+  }
+  const s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/gh/XatgXV/jellyfin-theme@' + (c.sha || 'main') + '/scripts/streaming.js';
+  document.head.appendChild(s);
+})();
 ~~~
 
 **Streaming extras**
 ~~~js
-const s = document.createElement('script');
-s.src = 'https://cdn.jsdelivr.net/gh/XatgXV/jellyfin-theme@main/scripts/streaming-extras.js?h=' + new Date().toISOString().slice(0, 13);
-document.head.appendChild(s);
+(async () => {
+  // Loads the latest published version (newest commit), checked at most once an hour
+  let c = {}; try { c = JSON.parse(localStorage.stThemeSha || '{}'); } catch (e) {}
+  if (!c.sha || Date.now() - c.t > 3600e3) {
+    try { const r = await fetch('https://api.github.com/repos/XatgXV/jellyfin-theme/commits/main', { headers: { Accept: 'application/vnd.github.sha' } });
+      if (r.ok) { c = { sha: (await r.text()).trim(), t: Date.now() }; localStorage.stThemeSha = JSON.stringify(c); } } catch (e) {}
+  }
+  const s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/gh/XatgXV/jellyfin-theme@' + (c.sha || 'main') + '/scripts/streaming-extras.js';
+  document.head.appendChild(s);
+})();
 ~~~
 
 
-> The `?h=` part makes browsers fetch the scripts again every hour, so updates arrive without clearing the cache.
+> The loader asks GitHub for the newest version at most once an hour and loads exactly that version from the CDN, so updates arrive within an hour without clearing any cache.
 
 3. Save and reload the page.
 

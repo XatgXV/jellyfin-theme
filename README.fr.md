@@ -64,20 +64,36 @@ Recharge la page (Ctrl+F5). Tout le style est déjà là.
 
 **Streaming**
 ~~~js
-const s = document.createElement('script');
-s.src = 'https://cdn.jsdelivr.net/gh/XatgXV/jellyfin-theme@main/scripts/streaming.js?h=' + new Date().toISOString().slice(0, 13);
-document.head.appendChild(s);
+(async () => {
+  // Charge la dernière version publiée, vérifiée au plus une fois par heure
+  let c = {}; try { c = JSON.parse(localStorage.stThemeSha || '{}'); } catch (e) {}
+  if (!c.sha || Date.now() - c.t > 3600e3) {
+    try { const r = await fetch('https://api.github.com/repos/XatgXV/jellyfin-theme/commits/main', { headers: { Accept: 'application/vnd.github.sha' } });
+      if (r.ok) { c = { sha: (await r.text()).trim(), t: Date.now() }; localStorage.stThemeSha = JSON.stringify(c); } } catch (e) {}
+  }
+  const s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/gh/XatgXV/jellyfin-theme@' + (c.sha || 'main') + '/scripts/streaming.js';
+  document.head.appendChild(s);
+})();
 ~~~
 
 **Streaming extras**
 ~~~js
-const s = document.createElement('script');
-s.src = 'https://cdn.jsdelivr.net/gh/XatgXV/jellyfin-theme@main/scripts/streaming-extras.js?h=' + new Date().toISOString().slice(0, 13);
-document.head.appendChild(s);
+(async () => {
+  // Charge la dernière version publiée, vérifiée au plus une fois par heure
+  let c = {}; try { c = JSON.parse(localStorage.stThemeSha || '{}'); } catch (e) {}
+  if (!c.sha || Date.now() - c.t > 3600e3) {
+    try { const r = await fetch('https://api.github.com/repos/XatgXV/jellyfin-theme/commits/main', { headers: { Accept: 'application/vnd.github.sha' } });
+      if (r.ok) { c = { sha: (await r.text()).trim(), t: Date.now() }; localStorage.stThemeSha = JSON.stringify(c); } } catch (e) {}
+  }
+  const s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/gh/XatgXV/jellyfin-theme@' + (c.sha || 'main') + '/scripts/streaming-extras.js';
+  document.head.appendChild(s);
+})();
 ~~~
 
 
-> La partie `?h=` fait recharger les scripts toutes les heures par le navigateur : les mises à jour arrivent sans vider le cache.
+> Le chargeur demande à GitHub la dernière version au plus une fois par heure et charge exactement celle-là depuis le CDN : les mises à jour arrivent en moins d'une heure, sans vider de cache.
 
 3. Enregistre et recharge la page.
 
