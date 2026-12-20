@@ -1,5 +1,5 @@
 /* Jellyfin Streaming theme — https://github.com/XatgXV/jellyfin-theme (MIT) */
-/* Jellyfin « Streaming » — extras (v1.8)
+/* Jellyfin « Streaming » — extras (v1.9)
    Second script du JavaScript Injector, à côté de « Thème Streaming ».
    - Aperçu au survol des affiches (infos, boutons, petit extrait vidéo)
    - Rangée « Top 10 » sur l'accueil
@@ -21,6 +21,19 @@
   const mobile = () => document.documentElement.classList.contains('layout-mobile') || !matchMedia('(hover: hover) and (pointer: fine)').matches;
   const items = {};
   const getItem = (id) => items[id] || (items[id] = api().getItem(uid(), id).catch(e => { delete items[id]; throw e; }));
+
+  // Bouton « Passer l'intro / le générique » : affiché 11 s au lieu de 8 s.
+  // Jellyfin cache le bouton avec un setTimeout(…, 8000) lancé juste après l'avoir montré ;
+  // on rallonge ce minuteur-là, et seulement lui (bouton visible à cet instant).
+  const SKIP_BUTTON_MS = 11000;
+  const nativeSetTimeout = window.setTimeout;
+  window.setTimeout = function (fn, ms, ...rest) {
+    if (ms === 8000 && typeof fn === 'function') {
+      const b = document.querySelector('.skip-button');
+      if (b && !b.classList.contains('skip-button-hidden') && !b.classList.contains('hide')) ms = SKIP_BUTTON_MS;
+    }
+    return nativeSetTimeout.call(this, fn, ms, ...rest);
+  };
 
   // Lecture : on ouvre la fiche puis on appuie sur « Lecture »
   function playItem(id) {
