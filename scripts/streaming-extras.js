@@ -1,5 +1,5 @@
 /* Jellyfin Streaming theme — https://github.com/XatgXV/jellyfin-theme (MIT) */
-/* Jellyfin « Streaming » — extras (v1.9)
+/* Jellyfin « Streaming » — extras (v1.10)
    Second script du JavaScript Injector, à côté de « Thème Streaming ».
    - Aperçu au survol des affiches (infos, boutons, petit extrait vidéo)
    - Rangée « Top 10 » sur l'accueil
@@ -34,6 +34,24 @@
     }
     return nativeSetTimeout.call(this, fn, ms, ...rest);
   };
+
+  // Texte du bouton en anglais court : « Skip intro » (et équivalents pour les autres segments)
+  function skipLabel(t) {
+    if (/fin|outro|credit|ending/i.test(t)) return 'Skip outro';
+    if (/r[ée]cap/i.test(t)) return 'Skip recap';
+    if (/aper[çc]u|preview/i.test(t)) return 'Skip preview';
+    if (/pub|commercial/i.test(t)) return 'Skip ad';
+    return 'Skip intro';
+  }
+  function relabelSkip(b) {
+    const txt = [...b.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();
+    if (!txt || /^Skip (intro|outro|recap|preview|ad)$/.test(txt)) return;
+    const label = skipLabel(txt);
+    [...b.childNodes].filter(n => n.nodeType === 3).forEach(n => n.remove());
+    b.insertBefore(document.createTextNode(label), b.firstChild);
+  }
+  new MutationObserver(() => { const b = document.querySelector('.skip-button'); if (b) relabelSkip(b); })
+    .observe(document.body, { childList: true, subtree: true, characterData: true });
 
   // Lecture : on ouvre la fiche puis on appuie sur « Lecture »
   function playItem(id) {
