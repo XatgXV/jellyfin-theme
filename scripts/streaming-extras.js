@@ -668,12 +668,12 @@ html.st-on-anime .MuiAppBar-root a.MuiButton-colorPrimary:not(.st-nav-anime):not
 .st-intro { position: fixed; inset: 0; z-index: 100000; background: #0d0b14; display: flex; align-items: center; justify-content: center; overflow: hidden; pointer-events: none; transition: opacity .45s ease; }
 .st-intro.is-out { opacity: 0; }
 .st-intro-play { background: #000; }
-.st-in-logo { position: relative; z-index: 2; display: flex; align-items: center; gap: 18px; font: 700 56px/1 'Space Grotesk', sans-serif; letter-spacing: .08em; color: #fff; }
-.st-in-mark { width: 84px; height: 84px; flex: none; filter: drop-shadow(0 0 18px rgba(167,139,250,.9)) drop-shadow(0 0 50px rgba(124,58,237,.8)); animation: st-in-pop 1s cubic-bezier(.2,1.4,.4,1) both; }
+.st-in-logo { position: relative; z-index: 2; display: flex; align-items: center; gap: 26px; font: 700 84px/1 'Space Grotesk', sans-serif; letter-spacing: .08em; color: #fff; }
+.st-in-mark { width: 124px; height: 124px; flex: none; filter: drop-shadow(0 0 18px rgba(167,139,250,.9)) drop-shadow(0 0 50px rgba(124,58,237,.8)); animation: st-in-pop 1s cubic-bezier(.2,1.4,.4,1) both; }
 .st-in-logo b { background: linear-gradient(90deg, #fff 30%, #c4b5fd); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 14px rgba(167,139,250,.6)); clip-path: inset(0 100% 0 0); animation: st-in-reveal .9s .55s cubic-bezier(.6,0,.2,1) forwards; }
 .st-in-rays { position: absolute; inset: -50%; background: repeating-conic-gradient(from 0deg, transparent 0 6deg, rgba(124,58,237,.18) 6deg 8deg); -webkit-mask-image: radial-gradient(circle, #000 0, transparent 55%); mask-image: radial-gradient(circle, #000 0, transparent 55%); animation: st-in-spin 2.6s linear both, st-in-fade 2.6s ease both; }
 .st-in-flash { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle, #fff, rgba(167,139,250,.6) 40%, transparent 70%); transform: translate(-50%, -50%) scale(0); animation: st-in-flash .9s .15s ease-out both; }
-.st-intro-play .st-in-mark { width: 96px; height: 96px; animation: st-in-pop .7s cubic-bezier(.2,1.4,.4,1) both, st-in-zoom .6s .8s ease-in forwards; }
+.st-intro-play .st-in-mark { width: 120px; height: 120px; animation: st-in-pop .7s cubic-bezier(.2,1.4,.4,1) both, st-in-zoom .6s .8s ease-in forwards; }
 .st-intro-play .st-in-rays { animation-duration: 1.5s, 1.5s; }
 @keyframes st-in-pop { 0% { transform: scale(.2) rotate(-20deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
 @keyframes st-in-reveal { to { clip-path: inset(0 0 0 0); } }
@@ -681,8 +681,8 @@ html.st-on-anime .MuiAppBar-root a.MuiButton-colorPrimary:not(.st-nav-anime):not
 @keyframes st-in-fade { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: .4; } }
 @keyframes st-in-flash { 0% { transform: translate(-50%, -50%) scale(0); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(120); opacity: 0; } }
 @keyframes st-in-zoom { to { transform: scale(14); opacity: 0; } }
-.layout-mobile .st-in-logo { font-size: 32px; gap: 12px; }
-.layout-mobile .st-in-mark { width: 54px; height: 54px; }
+.layout-mobile .st-in-logo { font-size: 36px; gap: 12px; }
+.layout-mobile .st-in-mark, .layout-mobile .st-intro-play .st-in-mark { width: 60px; height: 60px; }
 `;
   if (!document.getElementById('st-extras-css')) {
     const st = document.createElement('style'); st.id = 'st-extras-css'; st.textContent = css; document.head.appendChild(st);

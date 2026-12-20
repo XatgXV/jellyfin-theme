@@ -65,19 +65,19 @@ Recharge la page (Ctrl+F5). Tout le style est déjà là.
 **Streaming**
 ~~~js
 const s = document.createElement('script');
-s.src = 'https://cdn.jsdelivr.net/gh/XatgXV/jellyfin-theme@main/scripts/streaming.js?d=' + new Date().toISOString().slice(0, 10);
+s.src = 'https://cdn.jsdelivr.net/gh/XatgXV/jellyfin-theme@main/scripts/streaming.js?h=' + new Date().toISOString().slice(0, 13);
 document.head.appendChild(s);
 ~~~
 
 **Streaming extras**
 ~~~js
 const s = document.createElement('script');
-s.src = 'https://cdn.jsdelivr.net/gh/XatgXV/jellyfin-theme@main/scripts/streaming-extras.js?d=' + new Date().toISOString().slice(0, 10);
+s.src = 'https://cdn.jsdelivr.net/gh/XatgXV/jellyfin-theme@main/scripts/streaming-extras.js?h=' + new Date().toISOString().slice(0, 13);
 document.head.appendChild(s);
 ~~~
 
 
-> La partie `?d=` fait recharger les scripts une fois par jour par le navigateur : les mises à jour arrivent sans vider le cache.
+> La partie `?h=` fait recharger les scripts toutes les heures par le navigateur : les mises à jour arrivent sans vider le cache.
 
 3. Enregistre et recharge la page.
 
