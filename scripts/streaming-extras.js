@@ -492,9 +492,9 @@
     }
     window.stIntro = play; // test : stIntro('open') ou stIntro('play')
     if (!sessionStorage.stIntroShown) { sessionStorage.stIntroShown = '1'; if (document.body) play('open'); else document.addEventListener('DOMContentLoaded', () => play('open')); }
-    let wasPlayer = document.documentElement.classList.contains('transparentDocument');
-    new MutationObserver(() => { const p = document.documentElement.classList.contains('transparentDocument'); if (p && !wasPlayer) play('play'); wasPlayer = p; })
-      .observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    // Le lecteur de Jellyfin ajoute un .videoPlayerContainer au <body> dès qu'on lance la lecture (avant le chargement)
+    new MutationObserver((muts) => { for (const m of muts) for (const n of m.addedNodes) if (n.classList && n.classList.contains('videoPlayerContainer')) { play('play'); return; } })
+      .observe(document.body || document.documentElement, { childList: true });
   })();
 
   /* ---------- Boucle ---------- */
