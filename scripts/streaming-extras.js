@@ -1,5 +1,5 @@
 /* Jellyfin Streaming theme — https://github.com/XatgXV/jellyfin-theme (MIT) */
-/* Jellyfin « Streaming » — extras (v1.11)
+/* Jellyfin « Streaming » — extras (v1.12)
    Second script du JavaScript Injector, à côté de « Thème Streaming ».
    - Aperçu au survol des affiches (infos, boutons, petit extrait vidéo)
    - Rangée « Top 10 » sur l'accueil
@@ -462,33 +462,40 @@
      Désactivables : localStorage.stIntro = 'off' (animations), localStorage.stIntroSound = 'off' (son). */
   (function () {
     const off = () => localStorage.stIntro === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const mark = (id) => `<svg class="st-in-mark" viewBox="0 0 32 32"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#6d28d9"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#${id})"/><path d="M12.5 9.5v13l10-6.5z" fill="#fff"/></svg>`;
-    // Petit son maison (grave doux + accord brillant), joué seulement après un clic (lancement d'une vidéo)
+    // Son « goutte d'eau » maison (Web Audio) : deux gouttes et un léger écho
     function sound() {
       if (localStorage.stIntroSound === 'off') return;
       try {
         const AC = window.AudioContext || window.webkitAudioContext; const ac = new AC(); if (ac.state === 'suspended') ac.resume();
-        const t = ac.currentTime; const out = ac.createGain(); out.gain.value = 0.16; out.connect(ac.destination);
-        const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine';
-        o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(52, t + 0.7);
-        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + 1.2);
-        o.connect(g); g.connect(out); o.start(t); o.stop(t + 1.3);
-        [659.25, 830.61, 987.77].forEach((f, i) => {
-          const o2 = ac.createOscillator(), g2 = ac.createGain(); o2.type = 'triangle'; o2.frequency.value = f; const s = t + 0.22 + i * 0.07;
-          g2.gain.setValueAtTime(0, s); g2.gain.linearRampToValueAtTime(0.22, s + 0.05); g2.gain.exponentialRampToValueAtTime(0.001, s + 1.3);
-          o2.connect(g2); g2.connect(out); o2.start(s); o2.stop(s + 1.4);
-        });
+        const out = ac.createGain(); out.gain.value = 0.55;
+        const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200; lp.connect(out); out.connect(ac.destination);
+        const echo = ac.createDelay(); echo.delayTime.value = 0.11; const fb = ac.createGain(); fb.gain.value = 0.28;
+        echo.connect(fb); fb.connect(echo); echo.connect(lp);
+        const drop = (t, f0, f1, vol) => {
+          const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine';
+          o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + 0.035);
+          g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.004); g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+          o.connect(g); g.connect(lp); g.connect(echo); o.start(t); o.stop(t + 0.2);
+        };
+        const t = ac.currentTime + 0.05;
+        drop(t, 520, 1450, 0.9); drop(t + 0.19, 760, 1900, 0.45);
         setTimeout(() => ac.close(), 2500);
       } catch (e) {}
     }
     function play(kind) {
       if (off() || document.querySelector('.st-intro')) return;
       const d = document.createElement('div'); d.className = 'st-intro st-intro-' + kind; d.setAttribute('aria-hidden', 'true');
-      d.innerHTML = `<div class="st-in-rays"></div><div class="st-in-flash"></div><div class="st-in-logo">${mark('stin' + kind)}${kind === 'open' ? '<b>JELLYFIN</b>' : ''}</div>`;
+      const cols = ['#7c3aed', '#8b5cf6', '#a78bfa', '#c4b5fd', '#6d28d9', '#5b21b6', '#ddd6fe', '#9333ea', '#4c1d95', '#e9d5ff'];
+      let bars = '';
+      for (let i = 0; i < 46; i++) {
+        const x = (Math.random() * 2 - 1) * 46, w = 2 + Math.random() * 14, c = cols[i % cols.length];
+        bars += `<i style="--x:${x.toFixed(1)}vw;--w:${w.toFixed(1)}px;--c:${c};--d:${(Math.random() * 0.25).toFixed(2)}s"></i>`;
+      }
+      d.innerHTML = `<div class="st-in-ribbons">${bars}</div><div class="st-in-letter">J</div><div class="st-in-glow"></div>`;
       document.body.appendChild(d);
-      if (kind === 'play') sound();
-      const dur = kind === 'open' ? 2600 : 1500;
-      setTimeout(() => d.classList.add('is-out'), dur - 450); setTimeout(() => d.remove(), dur);
+      sound();
+      const dur = kind === 'open' ? 3000 : 2000;
+      setTimeout(() => d.classList.add('is-out'), dur - 400); setTimeout(() => d.remove(), dur);
     }
     window.stIntro = play; // test : stIntro('open') ou stIntro('play')
     if (!sessionStorage.stIntroShown) { sessionStorage.stIntroShown = '1'; if (document.body) play('open'); else document.addEventListener('DOMContentLoaded', () => play('open')); }
@@ -664,25 +671,19 @@ html.st-on-anime .MuiAppBar-root a.MuiButton-colorPrimary:not(.st-nav-anime):not
 .layout-mobile .st-anime { padding: 0 12px 3em; }
 .layout-mobile .st-anime-grid { grid-template-columns: repeat(3, 1fr); gap: 14px 10px; }
 .layout-mobile .st-card-wide { flex-basis: 220px !important; width: 220px !important; max-width: 220px !important; }
-/* 11. Animations d'intro */
-.st-intro { position: fixed; inset: 0; z-index: 100000; background: #0d0b14; display: flex; align-items: center; justify-content: center; overflow: hidden; pointer-events: none; transition: opacity .45s ease; }
+/* 11. Animations d'intro (façon streaming) : grande lettre qui plonge dans des rubans de lumière violette */
+.st-intro { position: fixed; inset: 0; z-index: 100000; background: #000; overflow: hidden; pointer-events: none; transition: opacity .4s ease; --zoom: 1.15s; }
+.st-intro-play { --zoom: .75s; }
 .st-intro.is-out { opacity: 0; }
-.st-intro-play { background: #000; }
-.st-in-logo { position: relative; z-index: 2; display: flex; align-items: center; gap: 26px; font: 700 84px/1 'Space Grotesk', sans-serif; letter-spacing: .08em; color: #fff; }
-.st-in-mark { width: 124px; height: 124px; flex: none; filter: drop-shadow(0 0 18px rgba(167,139,250,.9)) drop-shadow(0 0 50px rgba(124,58,237,.8)); animation: st-in-pop 1s cubic-bezier(.2,1.4,.4,1) both; }
-.st-in-logo b { background: linear-gradient(90deg, #fff 30%, #c4b5fd); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 14px rgba(167,139,250,.6)); clip-path: inset(0 100% 0 0); animation: st-in-reveal .9s .55s cubic-bezier(.6,0,.2,1) forwards; }
-.st-in-rays { position: absolute; inset: -50%; background: repeating-conic-gradient(from 0deg, transparent 0 6deg, rgba(124,58,237,.18) 6deg 8deg); -webkit-mask-image: radial-gradient(circle, #000 0, transparent 55%); mask-image: radial-gradient(circle, #000 0, transparent 55%); animation: st-in-spin 2.6s linear both, st-in-fade 2.6s ease both; }
-.st-in-flash { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle, #fff, rgba(167,139,250,.6) 40%, transparent 70%); transform: translate(-50%, -50%) scale(0); animation: st-in-flash .9s .15s ease-out both; }
-.st-intro-play .st-in-mark { width: 120px; height: 120px; animation: st-in-pop .7s cubic-bezier(.2,1.4,.4,1) both, st-in-zoom .6s .8s ease-in forwards; }
-.st-intro-play .st-in-rays { animation-duration: 1.5s, 1.5s; }
-@keyframes st-in-pop { 0% { transform: scale(.2) rotate(-20deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
-@keyframes st-in-reveal { to { clip-path: inset(0 0 0 0); } }
-@keyframes st-in-spin { to { transform: rotate(40deg); } }
-@keyframes st-in-fade { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: .4; } }
-@keyframes st-in-flash { 0% { transform: translate(-50%, -50%) scale(0); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(120); opacity: 0; } }
-@keyframes st-in-zoom { to { transform: scale(14); opacity: 0; } }
-.layout-mobile .st-in-logo { font-size: 36px; gap: 12px; }
-.layout-mobile .st-in-mark, .layout-mobile .st-intro-play .st-in-mark { width: 60px; height: 60px; }
+.st-in-letter { position: absolute; left: 50%; top: 50%; font: 700 46vh/1 'Space Grotesk', sans-serif; background: linear-gradient(180deg, #fff 0%, #ddd6fe 30%, #a78bfa 62%, #6d28d9 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 22px rgba(167,139,250,.75)) drop-shadow(0 0 70px rgba(124,58,237,.6)); transform: translate(-50%, -50%) scale(.55); opacity: 0; animation: st-in-pop .55s cubic-bezier(.2,1.3,.4,1) forwards, st-in-dive .85s var(--zoom) cubic-bezier(.6,0,.9,.4) forwards; }
+.st-in-glow { position: absolute; left: 50%; top: 50%; width: 60vh; height: 60vh; border-radius: 50%; transform: translate(-50%, -50%); background: radial-gradient(circle, rgba(124,58,237,.35), transparent 65%); opacity: 0; animation: st-in-glow 1.2s .1s ease-out forwards; }
+.st-in-ribbons { position: absolute; inset: 0; }
+.st-in-ribbons i { position: absolute; left: 50%; top: -10%; width: var(--w); height: 120%; background: linear-gradient(180deg, transparent, var(--c) 25%, var(--c) 75%, transparent); box-shadow: 0 0 14px var(--c); opacity: 0; transform: translateX(0) scaleY(.2); animation: st-in-rib .95s calc(var(--zoom) + var(--d)) cubic-bezier(.2,.7,.3,1) forwards; }
+@keyframes st-in-pop { to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+@keyframes st-in-dive { from { transform: translate(-50%, -50%) scale(1); opacity: 1; } to { transform: translate(-50%, -50%) scale(16); opacity: 0; } }
+@keyframes st-in-glow { 40% { opacity: 1; } to { opacity: .5; } }
+@keyframes st-in-rib { 0% { opacity: 0; transform: translateX(0) scaleY(.2); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateX(var(--x)) scaleY(1.15); } }
+.layout-mobile .st-in-letter { font-size: 34vh; }
 `;
   if (!document.getElementById('st-extras-css')) {
     const st = document.createElement('style'); st.id = 'st-extras-css'; st.textContent = css; document.head.appendChild(st);
