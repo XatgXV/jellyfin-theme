@@ -1,5 +1,5 @@
 /* Jellyfin Streaming theme — https://github.com/XatgXV/jellyfin-theme (MIT) */
-/* Jellyfin « Streaming » — extras (v1.10)
+/* Jellyfin « Streaming » — extras (v1.11)
    Second script du JavaScript Injector, à côté de « Thème Streaming ».
    - Aperçu au survol des affiches (infos, boutons, petit extrait vidéo)
    - Rangée « Top 10 » sur l'accueil
@@ -458,6 +458,45 @@
     }
   }
 
+  /* ---------- 11. Animations d'intro : à l'ouverture de l'appli et au lancement d'un film / épisode ----------
+     Désactivables : localStorage.stIntro = 'off' (animations), localStorage.stIntroSound = 'off' (son). */
+  (function () {
+    const off = () => localStorage.stIntro === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const mark = (id) => `<svg class="st-in-mark" viewBox="0 0 32 32"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#6d28d9"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#${id})"/><path d="M12.5 9.5v13l10-6.5z" fill="#fff"/></svg>`;
+    // Petit son maison (grave doux + accord brillant), joué seulement après un clic (lancement d'une vidéo)
+    function sound() {
+      if (localStorage.stIntroSound === 'off') return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext; const ac = new AC(); if (ac.state === 'suspended') ac.resume();
+        const t = ac.currentTime; const out = ac.createGain(); out.gain.value = 0.16; out.connect(ac.destination);
+        const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine';
+        o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(52, t + 0.7);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + 1.2);
+        o.connect(g); g.connect(out); o.start(t); o.stop(t + 1.3);
+        [659.25, 830.61, 987.77].forEach((f, i) => {
+          const o2 = ac.createOscillator(), g2 = ac.createGain(); o2.type = 'triangle'; o2.frequency.value = f; const s = t + 0.22 + i * 0.07;
+          g2.gain.setValueAtTime(0, s); g2.gain.linearRampToValueAtTime(0.22, s + 0.05); g2.gain.exponentialRampToValueAtTime(0.001, s + 1.3);
+          o2.connect(g2); g2.connect(out); o2.start(s); o2.stop(s + 1.4);
+        });
+        setTimeout(() => ac.close(), 2500);
+      } catch (e) {}
+    }
+    function play(kind) {
+      if (off() || document.querySelector('.st-intro')) return;
+      const d = document.createElement('div'); d.className = 'st-intro st-intro-' + kind; d.setAttribute('aria-hidden', 'true');
+      d.innerHTML = `<div class="st-in-rays"></div><div class="st-in-flash"></div><div class="st-in-logo">${mark('stin' + kind)}${kind === 'open' ? '<b>JELLYFIN</b>' : ''}</div>`;
+      document.body.appendChild(d);
+      if (kind === 'play') sound();
+      const dur = kind === 'open' ? 2600 : 1500;
+      setTimeout(() => d.classList.add('is-out'), dur - 450); setTimeout(() => d.remove(), dur);
+    }
+    window.stIntro = play; // test : stIntro('open') ou stIntro('play')
+    if (!sessionStorage.stIntroShown) { sessionStorage.stIntroShown = '1'; if (document.body) play('open'); else document.addEventListener('DOMContentLoaded', () => play('open')); }
+    let wasPlayer = document.documentElement.classList.contains('transparentDocument');
+    new MutationObserver(() => { const p = document.documentElement.classList.contains('transparentDocument'); if (p && !wasPlayer) play('play'); wasPlayer = p; })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  })();
+
   /* ---------- Boucle ---------- */
   let busy = false;
   async function tick() {
@@ -625,6 +664,25 @@ html.st-on-anime .MuiAppBar-root a.MuiButton-colorPrimary:not(.st-nav-anime):not
 .layout-mobile .st-anime { padding: 0 12px 3em; }
 .layout-mobile .st-anime-grid { grid-template-columns: repeat(3, 1fr); gap: 14px 10px; }
 .layout-mobile .st-card-wide { flex-basis: 220px !important; width: 220px !important; max-width: 220px !important; }
+/* 11. Animations d'intro */
+.st-intro { position: fixed; inset: 0; z-index: 100000; background: #0d0b14; display: flex; align-items: center; justify-content: center; overflow: hidden; pointer-events: none; transition: opacity .45s ease; }
+.st-intro.is-out { opacity: 0; }
+.st-intro-play { background: #000; }
+.st-in-logo { position: relative; z-index: 2; display: flex; align-items: center; gap: 18px; font: 700 56px/1 'Space Grotesk', sans-serif; letter-spacing: .08em; color: #fff; }
+.st-in-mark { width: 84px; height: 84px; flex: none; filter: drop-shadow(0 0 18px rgba(167,139,250,.9)) drop-shadow(0 0 50px rgba(124,58,237,.8)); animation: st-in-pop 1s cubic-bezier(.2,1.4,.4,1) both; }
+.st-in-logo b { background: linear-gradient(90deg, #fff 30%, #c4b5fd); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 14px rgba(167,139,250,.6)); clip-path: inset(0 100% 0 0); animation: st-in-reveal .9s .55s cubic-bezier(.6,0,.2,1) forwards; }
+.st-in-rays { position: absolute; inset: -50%; background: repeating-conic-gradient(from 0deg, transparent 0 6deg, rgba(124,58,237,.18) 6deg 8deg); -webkit-mask-image: radial-gradient(circle, #000 0, transparent 55%); mask-image: radial-gradient(circle, #000 0, transparent 55%); animation: st-in-spin 2.6s linear both, st-in-fade 2.6s ease both; }
+.st-in-flash { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle, #fff, rgba(167,139,250,.6) 40%, transparent 70%); transform: translate(-50%, -50%) scale(0); animation: st-in-flash .9s .15s ease-out both; }
+.st-intro-play .st-in-mark { width: 96px; height: 96px; animation: st-in-pop .7s cubic-bezier(.2,1.4,.4,1) both, st-in-zoom .6s .8s ease-in forwards; }
+.st-intro-play .st-in-rays { animation-duration: 1.5s, 1.5s; }
+@keyframes st-in-pop { 0% { transform: scale(.2) rotate(-20deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes st-in-reveal { to { clip-path: inset(0 0 0 0); } }
+@keyframes st-in-spin { to { transform: rotate(40deg); } }
+@keyframes st-in-fade { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: .4; } }
+@keyframes st-in-flash { 0% { transform: translate(-50%, -50%) scale(0); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(120); opacity: 0; } }
+@keyframes st-in-zoom { to { transform: scale(14); opacity: 0; } }
+.layout-mobile .st-in-logo { font-size: 32px; gap: 12px; }
+.layout-mobile .st-in-mark { width: 54px; height: 54px; }
 `;
   if (!document.getElementById('st-extras-css')) {
     const st = document.createElement('style'); st.id = 'st-extras-css'; st.textContent = css; document.head.appendChild(st);
